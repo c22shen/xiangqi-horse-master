@@ -211,10 +211,10 @@ function App() {
   };
 
   const getGrade = (score: number) => {
-    if (score >= 800) return { grade: 'S', label: 'SHEN (神)', message: 'FLAWLESS EXECUTION. GOD OF THE HORSE.', range: '800+' };
-    if (score >= 700) return { grade: 'A', label: 'MASTER (大師)', message: 'SUPREME SKILL. NEARLY FLAWLESS.', range: '700-799' };
-    if (score >= 550) return { grade: 'B', label: 'SOLDIER (兵)', message: 'PATH SECURED. STEADY PROGRESS.', range: '550-699' };
-    return { grade: 'C', label: 'RECRUIT (新兵)', message: 'CRITICAL FAILURE. DRILL REQUIRED.', range: '< 550' };
+    if (score >= 500) return { grade: 'S', label: 'SHEN (神)', message: 'FLAWLESS EXECUTION. GOD OF THE HORSE.', range: '500+' };
+    if (score >= 400) return { grade: 'A', label: 'MASTER (大師)', message: 'SUPREME SKILL. NEARLY FLAWLESS.', range: '400-499' };
+    if (score >= 250) return { grade: 'B', label: 'SOLDIER (兵)', message: 'PATH SECURED. STEADY PROGRESS.', range: '250-399' };
+    return { grade: 'C', label: 'RECRUIT (新兵)', message: 'CRITICAL FAILURE. DRILL REQUIRED.', range: '< 250' };
   };
 
   const finalResult = getGrade(score);
@@ -293,64 +293,64 @@ function App() {
             </button>
           </div>
         )}
+      </div>
 
-        {gameOver && (
-          <div className="level-overlay game-over fullscreen">
-            <div className="debrief-container">
-              <div className="debrief-header">
-                <div className="grade-badge-container">
-                  <div className="grade-badge">{finalResult.grade}</div>
-                  <h2 className="grade-label">{finalResult.label}</h2>
-                </div>
-                
-                <div className="final-score-section">
-                  <p className="final-score-label">FINAL SCORE</p>
-                  <p className="final-score">{score}</p>
-                </div>
+      {gameOver && (
+        <div className="level-overlay game-over fullscreen">
+          <div className="debrief-container">
+            <div className="debrief-header">
+              <div className="grade-badge-container">
+                <div className="grade-badge">{finalResult.grade}</div>
+                <h2 className="grade-label">{finalResult.label}</h2>
               </div>
               
-              <div className="grade-ladder">
-                {['C', 'B', 'A', 'S'].map(g => {
-                  const gr = getGrade(g === 'S' ? 800 : g === 'A' ? 700 : g === 'B' ? 550 : 0);
-                  return (
-                    <div key={g} className={`ladder-item ${finalResult.grade === g ? 'active' : ''}`}>
-                      {g} ({gr.range})
-                    </div>
-                  );
-                })}
+              <div className="final-score-section">
+                <p className="final-score-label">FINAL SCORE</p>
+                <p className="final-score">{score}</p>
               </div>
-
-              <div className="table-container">
-                <table className="debrief-table">
-                  <thead>
-                    <tr>
-                      <th>SECTOR</th>
-                      <th>ERRORS</th>
-                      <th>HINTS</th>
-                      <th>PTS</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {levelStats.map(stat => (
-                      <tr key={stat.levelId}>
-                        <td>SECTOR {stat.levelId}</td>
-                        <td className={stat.errors > 0 ? 'warning' : 'perfect'}>{stat.errors}</td>
-                        <td className={stat.hints > 0 ? 'warning' : 'perfect'}>{stat.hints}</td>
-                        <td>{stat.score > 0 ? '+' : ''}{stat.score}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <p className="congrats-text">{finalResult.message}</p>
-              <button className="overlay-btn restart" onClick={restartGame}>
-                REPLAY JOURNEY
-              </button>
             </div>
+            
+            <div className="grade-ladder">
+              {['C', 'B', 'A', 'S'].map(g => {
+                const gr = getGrade(g === 'S' ? 500 : g === 'A' ? 400 : g === 'B' ? 250 : 0);
+                return (
+                  <div key={g} className={`ladder-item ${finalResult.grade === g ? 'active' : ''}`}>
+                    {g} ({gr.range})
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="table-container">
+              <table className="debrief-table">
+                <thead>
+                  <tr>
+                    <th>SECTOR</th>
+                    <th>ERRORS</th>
+                    <th>HINTS</th>
+                    <th>PTS</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {levelStats.map(stat => (
+                    <tr key={stat.levelId}>
+                      <td>SECTOR {stat.levelId}</td>
+                      <td className={stat.errors > 0 ? 'warning' : 'perfect'}>{stat.errors}</td>
+                      <td className={stat.hints > 0 ? 'warning' : 'perfect'}>{stat.hints}</td>
+                      <td>{stat.score > 0 ? '+' : ''}{stat.score}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <p className="congrats-text">{finalResult.message}</p>
+            <button className="overlay-btn restart" onClick={restartGame}>
+              REPLAY JOURNEY
+            </button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {!gameOver && (
         <div className="legend">

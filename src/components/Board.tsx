@@ -57,7 +57,10 @@ const Board: React.FC<BoardProps> = ({ board, onSquareClick, highlightedSquares 
 
   return (
     <div className="board-container">
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
+      <svg 
+        viewBox={`0 0 ${width} ${height}`}
+        style={{ width: '100%', height: 'auto', maxWidth: width }}
+      >
         <defs>
           <filter id="glow">
             <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
@@ -135,8 +138,10 @@ const Piece: React.FC<{ piece: XiangqiPiece, x: number, y: number }> = ({ piece,
 
   return (
     <g filter="url(#glow)">
+      {/* Background circle for visibility */}
+      <circle cx={x} cy={y} r={22} fill="#0d0e25" />
       {/* Outer ring */}
-      <circle cx={x} cy={y} r={22} fill="rgba(10, 11, 30, 0.9)" stroke={primaryColor} strokeWidth="2" />
+      <circle cx={x} cy={y} r={22} fill="none" stroke={primaryColor} strokeWidth="2" />
       {/* Inner glow ring */}
       <circle cx={x} cy={y} r={18} fill="none" stroke={primaryColor} strokeWidth="1" opacity="0.5" />
       
