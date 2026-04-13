@@ -71,11 +71,22 @@ export const LEVELS: Level[] = [
   },
   {
     id: 5,
-    title: "隨機挑戰 / RANDOM CHALLENGE",
-    description: "在這個隨機生成的場景中找到所有有效的移動。'彆馬腿' 規則適用！\nIdentify all valid moves in this randomized environment. Use the 'Limping Leg' rule!",
-    objective: 'identify_all_moves',
+    title: "護衛掃除 / ELIMINATE GUARDS",
+    description: "必須先掃除所有 兵 (兵)，才能直取 將 (將)！\nYou must capture all Guards (兵) before the General (將) is vulnerable!",
+    objective: 'reach_target',
+    optimalMoves: 12,
     setup: (board) => {
-      return generateRandomScenario(board);
+      const horsePos = { x: 4, y: 4 };
+      board[4][4] = { type: 'horse', side: 'red', id: 'horse1' };
+      board[8][4] = { type: 'target', side: 'black', id: 'target1' };
+      
+      // The Guards
+      board[2][2] = { type: 'blocker', side: 'black', id: 'g1' };
+      board[2][6] = { type: 'blocker', side: 'black', id: 'g2' };
+      board[6][2] = { type: 'blocker', side: 'black', id: 'g3' };
+      board[6][6] = { type: 'blocker', side: 'black', id: 'g4' };
+      
+      return { horsePos, targetPositions: [{x:4, y:8}] };
     }
   }
 ];

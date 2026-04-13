@@ -8,12 +8,13 @@ interface BoardProps {
   highlightedSquares?: Position[];
   possibleMoves?: Position[];
   errorPos?: Position | null;
+  ripples?: { id: number; x: number; y: number; isError: boolean }[];
 }
 
 const SQUARE_SIZE = 60;
 const PADDING = 40;
 
-const Board: React.FC<BoardProps> = ({ board, onSquareClick, highlightedSquares = [], possibleMoves = [], errorPos }) => {
+const Board: React.FC<BoardProps> = ({ board, onSquareClick, highlightedSquares = [], possibleMoves = [], errorPos, ripples = [] }) => {
   const width = (BOARD_WIDTH - 1) * SQUARE_SIZE + 2 * PADDING;
   const height = (BOARD_HEIGHT - 1) * SQUARE_SIZE + 2 * PADDING;
 
@@ -70,18 +71,14 @@ const Board: React.FC<BoardProps> = ({ board, onSquareClick, highlightedSquares 
           </filter>
         </defs>
 
-        {/* Cyber Board Base */}
         <rect width={width} height={height} fill="#0d0e25" rx="10" />
         <rect x={PADDING - 10} y={PADDING - 10} width={(BOARD_WIDTH-1)*SQUARE_SIZE + 20} height={(BOARD_HEIGHT-1)*SQUARE_SIZE + 20} fill="none" stroke="rgba(0, 210, 255, 0.2)" strokeWidth="2" rx="5" />
         
-        {/* Grid lines */}
         {renderGrid()}
 
-        {/* River */}
         <text x={width/2 - 90} y={PADDING + 4.5 * SQUARE_SIZE + 8} fontSize="24" fill="rgba(0, 210, 255, 0.6)" fontFamily="serif" style={{ letterSpacing: '20px' }}>楚河</text>
         <text x={width/2 + 40} y={PADDING + 4.5 * SQUARE_SIZE + 8} fontSize="24" fill="rgba(0, 210, 255, 0.6)" fontFamily="serif" style={{ letterSpacing: '20px' }}>漢界</text>
 
-        {/* Intersections and Pieces */}
         {board.map((row, y) => 
           row.map((piece, x) => {
             const cx = PADDING + x * SQUARE_SIZE;
@@ -118,6 +115,16 @@ const Board: React.FC<BoardProps> = ({ board, onSquareClick, highlightedSquares 
             );
           })
         )}
+
+        {ripples.map(r => (
+          <circle 
+            key={r.id} 
+            cx={r.x} 
+            cy={r.y} 
+            r={25} 
+            className={`svg-ripple ${r.isError ? 'error' : ''}`}
+          />
+        ))}
       </svg>
     </div>
   );
@@ -126,8 +133,6 @@ const Board: React.FC<BoardProps> = ({ board, onSquareClick, highlightedSquares 
 const Piece: React.FC<{ piece: XiangqiPiece, x: number, y: number }> = ({ piece, x, y }) => {
   const isHorse = piece.type === 'horse';
   const isTarget = piece.type === 'target';
-  
-  // Cyber colors
   const primaryColor = isHorse ? '#00d2ff' : (isTarget ? '#39ff14' : '#ff007f');
   const glowColor = primaryColor;
   
@@ -138,11 +143,8 @@ const Piece: React.FC<{ piece: XiangqiPiece, x: number, y: number }> = ({ piece,
 
   return (
     <g filter="url(#glow)">
-      {/* Background circle for visibility */}
       <circle cx={x} cy={y} r={22} fill="#0d0e25" />
-      {/* Outer ring */}
       <circle cx={x} cy={y} r={22} fill="none" stroke={primaryColor} strokeWidth="2" />
-      {/* Inner glow ring */}
       <circle cx={x} cy={y} r={18} fill="none" stroke={primaryColor} strokeWidth="1" opacity="0.5" />
       
       <text 

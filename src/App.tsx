@@ -11,6 +11,7 @@ interface LevelStat {
   errors: number;
   hints: number;
   score: number;
+  efficiency?: number;
 }
 
 function App() {
@@ -123,20 +124,23 @@ function App() {
 
           if (newIdentified.length === possibleMoves.length) {
             setMessage('LEVEL CLEAR: SECTOR SECURED');
-            setLevelComplete(true);
-            setScore(s => s + 50);
 
-            // Record level stats (Strict: Error -50, Hint -100)
-            const finalLevelScore = 50 + (newIdentified.length * 10) - (currentLevelStats.errors * 50) - (currentLevelStats.hints * 100);
-            
-            setLevelStats(prev => [...prev, {
-              levelId: currentLevel.id,
-              errors: currentLevelStats.errors,
-              hints: currentLevelStats.hints,
-              score: finalLevelScore
-            }]);
+            setTimeout(() => {
+              setLevelComplete(true);
+              setScore(s => s + 50);
+
+              // Record level stats
+              const finalLevelScore = 50 + (newIdentified.length * 10) - (currentLevelStats.errors * 50) - (currentLevelStats.hints * 100);
+
+              setLevelStats(prev => [...prev, {
+                levelId: currentLevel.id,
+                errors: currentLevelStats.errors,
+                hints: currentLevelStats.hints,
+                score: finalLevelScore
+              }]);
+            }, 600);
           }
-        } else {
+          } else {
           setMessage('SYSTEM: COORDINATES ALREADY MAPPED');
         }
       } else {
@@ -147,26 +151,39 @@ function App() {
       }
     } else if (currentLevel.objective === 'reach_target') {
       if (isPossible) {
+        const targetPiece = board[pos.y][pos.x];
+        
+        // Special logic for Sector 5: Must capture all blockers first
+        if (currentLevel.id === 5 && targetPiece?.type === 'target') {
+          const hasBlockers = board.some(row => row.some(p => p?.type === 'blocker'));
+          if (hasBlockers) {
+            setMessage('ERROR: GUARDS STILL ACTIVE. CLEAR PATH FIRST.');
+            setGlitchActive(true);
+            setTimeout(() => setGlitchActive(false), 300);
+            triggerError(pos);
+            return;
+          }
+        }
+
         setMovesTaken(prev => prev + 1);
         const newBoard = [...board.map(row => [...row])];
         newBoard[horsePos.y][horsePos.x] = null;
-        
-        const targetPiece = newBoard[pos.y][pos.x];
         newBoard[pos.y][pos.x] = { type: 'horse', side: 'red', id: 'horse1' };
         
         setBoard(newBoard);
         setHorsePos(pos);
+        
         if (targetPiece?.type === 'target') {
-          setLevelComplete(true);
-
           let bonus = 100;
           let isPerfect = false;
-          // Efficiency bonus
+          let efficiencyScore = 100;
+          
           if (currentLevel.optimalMoves) {
             const actualMoves = movesTaken + 1;
             const efficiency = Math.min(1, currentLevel.optimalMoves / actualMoves);
             isPerfect = actualMoves <= currentLevel.optimalMoves;
             bonus = Math.round(100 * efficiency);
+            efficiencyScore = Math.round(efficiency * 100);
             setMessage(isPerfect ? `MISSION SUCCESS: PERFECT SYNC (+${bonus})` : `MISSION SUCCESS: TARGET ACQUIRED (+${bonus} EFFICIENCY)`);
           } else {
             setScore(s => s + 100);
@@ -175,15 +192,24 @@ function App() {
 
           setScore(s => s + bonus);
 
-          // Record level stats (Strict: Error -50, Hint -100)
+          // Record level stats
           const finalLevelScore = bonus - (currentLevelStats.errors * 50) - (currentLevelStats.hints * 100);
-          setLevelStats(prev => [...prev, {
-            levelId: currentLevel.id,
-            errors: currentLevelStats.errors,
-            hints: currentLevelStats.hints,
-            score: finalLevelScore
-          }]);
-        } else {          setMessage('UNIT ADVANCING...');
+          
+          setTimeout(() => {
+            setLevelComplete(true);
+            setLevelStats(prev => [...prev, {
+              levelId: currentLevel.id,
+              errors: currentLevelStats.errors,
+              hints: currentLevelStats.hints,
+              score: finalLevelScore,
+              efficiency: efficiencyScore
+            }]);
+          }, 600);
+        } else if (targetPiece?.type === 'blocker') {
+          setMessage('GUARD ELIMINATED.');
+          setScore(s => s + 20); 
+        } else {
+          setMessage('UNIT ADVANCING...');
         }
       } else {
         setMessage('ERROR: MOVEMENT BLOCKED OR INVALID');
@@ -211,10 +237,10 @@ function App() {
   };
 
   const getGrade = (score: number) => {
-    if (score >= 500) return { grade: 'S', label: 'SHEN (神)', message: 'FLAWLESS EXECUTION. GOD OF THE HORSE.', range: '500+' };
-    if (score >= 400) return { grade: 'A', label: 'MASTER (大師)', message: 'SUPREME SKILL. NEARLY FLAWLESS.', range: '400-499' };
-    if (score >= 250) return { grade: 'B', label: 'SOLDIER (兵)', message: 'PATH SECURED. STEADY PROGRESS.', range: '250-399' };
-    return { grade: 'C', label: 'RECRUIT (新兵)', message: 'CRITICAL FAILURE. DRILL REQUIRED.', range: '< 250' };
+    if (score >= 600) return { grade: 'S', label: 'SHEN (神)', message: 'FLAWLESS EXECUTION. GOD OF THE HORSE.', range: '600+' };
+    if (score >= 500) return { grade: 'A', label: 'MASTER (大師)', message: 'SUPREME SKILL. NEARLY FLAWLESS.', range: '500-599' };
+    if (score >= 350) return { grade: 'B', label: 'SOLDIER (兵)', message: 'PATH SECURED. STEADY PROGRESS.', range: '350-499' };
+    return { grade: 'C', label: 'RECRUIT (新兵)', message: 'CRITICAL FAILURE. DRILL REQUIRED.', range: '< 350' };
   };
 
   const finalResult = getGrade(score);
@@ -282,6 +308,7 @@ function App() {
             highlightedSquares={identifiedMoves}
             possibleMoves={showHints && hintPos ? [hintPos] : []}
             errorPos={errorPos}
+            ripples={ripples}
           />
         </div>
         
@@ -312,7 +339,7 @@ function App() {
             
             <div className="grade-ladder">
               {['C', 'B', 'A', 'S'].map(g => {
-                const gr = getGrade(g === 'S' ? 500 : g === 'A' ? 400 : g === 'B' ? 250 : 0);
+                const gr = getGrade(g === 'S' ? 600 : g === 'A' ? 500 : g === 'B' ? 350 : 0);
                 return (
                   <div key={g} className={`ladder-item ${finalResult.grade === g ? 'active' : ''}`}>
                     {g} ({gr.range})
@@ -328,6 +355,7 @@ function App() {
                     <th>SECTOR</th>
                     <th>ERRORS</th>
                     <th>HINTS</th>
+                    <th>EFFICIENCY</th>
                     <th>PTS</th>
                   </tr>
                 </thead>
@@ -337,6 +365,9 @@ function App() {
                       <td>SECTOR {stat.levelId}</td>
                       <td className={stat.errors > 0 ? 'warning' : 'perfect'}>{stat.errors}</td>
                       <td className={stat.hints > 0 ? 'warning' : 'perfect'}>{stat.hints}</td>
+                      <td className={stat.efficiency && stat.efficiency < 100 ? 'warning' : 'perfect'}>
+                        {stat.efficiency ? `${stat.efficiency}%` : '100%'}
+                      </td>
                       <td>{stat.score > 0 ? '+' : ''}{stat.score}</td>
                     </tr>
                   ))}
